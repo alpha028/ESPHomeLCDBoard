@@ -98,12 +98,7 @@ display:
 
 
 
-# Font: place a .ttf file in a ./fonts/ folder next to this YAML and uncomment the block below.
-# Without a font file a build will fail; either add a font or change the lambda to avoid using fonts.
-#font:
-#  - file: "fonts/DejaVuSans.ttf"
-#    id: lcd_font
-#    size: 20
+
 
 # --- Template switches (momentary) used to integrate with Home Assistant automations ---
 switch:
@@ -116,33 +111,33 @@ switch:
     name: "ESP LCD SW1"
     id: esp_sw_1
     optimistic: true
-#    turn_on_action:
- #     - delay: 500ms
- #     - switch.turn_off: hue_on_switch
+    turn_on_action:
+      - delay: 500ms
+      - switch.turn_off: esp_sw_1
 
   - platform: template
     name: "ESP LCD SW2"
     id: esp_sw_2
     optimistic: true
- #   turn_on_action:
- #     - delay: 500ms
- #     - switch.turn_off: hue_off_switch
+    turn_on_action:
+      - delay: 500ms
+      - switch.turn_off: esp_sw_2
 
   - platform: template
     name: "ESP LCD SW3"
     id: esp_sw_3
     optimistic: true
- #   turn_on_action:
- #     - delay: 500ms
- #     - switch.turn_off: hue_red_switch
+    turn_on_action:
+      - delay: 500ms
+      - switch.turn_off: esp_sw_3
 
   - platform: template
     name: "ESP LCD SW4"
     id: esp_sw_4
     optimistic: true
-#    turn_on_action:
- #     - delay: 500ms
- #     - switch.turn_off: hue_blue_switch
+    turn_on_action:
+      - delay: 500ms
+      - switch.turn_off: esp_sw_4
 
 
 # --- Touchscreen examples ---
@@ -186,70 +181,4 @@ touchscreen:
           } else if (tx >= 115 && tx <= 215 && ty >= 115 && ty <= 205) {
             id(esp_sw_4).toggle();
           }
-# Example: XPT2046 (resistive touch)
-# If you want to enable the XPT2046 touchscreen, uncomment and configure the block below.
-#touchscreen:
-#  - platform: xpt2046
-#    cs_pin: GPIO15
-#    # irq_pin was renamed; use interrupt_pin
-#    interrupt_pin: GPIO27
-#    spi_id: spi_bus
-#    update_interval: 50ms
-#    # Calibration values are required. Example values below — if touch is inverted or off,
-#    # run a calibration routine (or try different ranges). Format: [x_min, x_max, y_min, y_max]
-#    calibration: 
-#      x_min: 200
-#      x_max: 3900
-#      y_min: 200
-#      y_max: 3900
-#    id: ts_xpt
-#    on_touch:
-#      - lambda: |-
-#          int tx = x;
-#          int ty = y;
-#          // map touch coords to buttons (example coordinates for 240x320)
-#          if (tx >= 10 && tx <= 100 && ty >= 220 && ty <= 300) {
-#            id(hue_on_switch).turn_on();
-#          } else if (tx >= 120 && tx <= 210 && ty >= 220 && ty <= 300) {
-#            id(hue_off_switch).turn_on();
-#          } else if (tx >= 10 && tx <= 100 && ty >= 100 && ty <= 180) {
-#            id(hue_red_switch).turn_on();
-#          } else if (tx >= 120 && tx <= 210 && ty >= 100 && ty <= 180) {
-#            id(hue_blue_switch).turn_on();
-#          }
 
-# Example: FT6236 / FT5206 (capacitive touch)
-#touchscreen:
-#  - platform: ft6236
-#    id: ts_ft
-#    i2c_id: i2c_bus
-#    update_interval: 50ms
-#    on_touch:
-#      - lambda: |-
-#          int tx = x; int ty = y;
-#          if (tx >= 10 && tx <= 100 && ty >= 220 && ty <= 300) {
-#            id(hue_on_switch).turn_on();
-#          } else if (tx >= 120 && tx <= 210 && ty >= 220 && ty <= 300) {
-#            id(hue_off_switch).turn_on();
-#          } else if (tx >= 10 && tx <= 100 && ty >= 100 && ty <= 180) {
-#            id(hue_red_switch).turn_on();
-#          } else if (tx >= 120 && tx <= 210 && ty >= 100 && ty <= 180) {
-#            id(hue_blue_switch).turn_on();
-#          }
-
-# Optional: web server for debugging
-# web_server:
-#   port: 80
-
-# Notes:
-# - Replace YOUR_SSID and YOUR_PASSWORD
-# - If you want a static IP, uncomment and set manual_ip below (gateway and dns must be correct for your network)
-#wifi:
-#  manual_ip:
-#    static_ip: 192.168.0.200
-#    gateway: 192.168.0.1
-#    subnet: 255.255.255.0
-#    dns1: 192.168.0.1
-
-# Home Assistant is hosted at 192.168.0.129:8123 per your note; the 'api:' section above enables discovery
-# and integration from Home Assistant. You don't need to set the HA IP here for the API integration.
