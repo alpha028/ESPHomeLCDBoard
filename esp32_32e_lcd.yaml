@@ -63,15 +63,61 @@ color:
 # Display: example using ILI9341 (240x320)
 # If your screen uses ST7789 or another driver, replace 'ili9341' with 'st7789' and adjust pins/options.
 # Various ways to configure fonts
-font:
-  - file: "https://github.com/IdreesInc/Monocraft/releases/download/v3.0/Monocraft.ttf"
-    id: web_font
-    size: 20
-  - file:
-      url: "https://github.com/IdreesInc/Monocraft/releases/download/v3.0/Monocraft.ttf"
-      type: web
-    id: web_font2
-    size: 24
+lvgl:
+  touchscreens: ts_xpt
+  widgets:
+    - label:
+        align: CENTER
+        text: 'Hello World!'
+    - button:
+        align: LEFT_MID
+        text: "SW1"
+        id: lvgl_sw_1
+        height: 50px
+        width: 100px
+        checkable: false
+        state:
+          checked: false # here you activate the state to be used at boot
+        checked:
+          bg_color: 0x00FF00 # here you apply styles to be used when in the respective state
+        on_press:
+          then:
+          - switch.toggle: esp_sw_1
+          - delay: 500ms
+          - switch.toggle: esp_sw_1
+    - button:
+        align: BOTTOM_LEFT
+        text: "SW2"
+        id: lvgl_sw_2
+        height: 50px
+        width: 100px
+        checkable: false
+        state:
+          checked: false # here you activate the state to be used at boot
+        checked:
+          bg_color: 0x00FF00 # here you apply styles to be used when in the respective state
+    - button:
+        align: RIGHT_MID
+        text: "SW3"
+        id: lvgl_sw_3
+        height: 50px
+        width: 100px
+        checkable: false
+        state:
+          checked: false # here you activate the state to be used at boot
+        checked:
+          bg_color: 0x00FF00 # here you apply styles to be used when in the respective state
+    - button:
+        align: BOTTOM_RIGHT
+        text: "SW4"
+        id: lvgl_sw_4
+        height: 50px
+        width: 100px
+        checkable: false
+        state:
+          checked: false # here you activate the state to be used at boot
+        checked:
+          bg_color: 0x00FF00 # here you apply styles to be used when in the respective state
 display:
   - platform: ili9xxx
     model: "ILI9341"
@@ -81,20 +127,23 @@ display:
     reset_pin: GPIO4
     rotation: 90
     invert_colors: false
-    update_interval: 1s
+#    update_interval: 1s
     color_palette: 8BIT
+    auto_clear_enabled: false
+    update_interval: never
+
     # Minimal no-op lambda to avoid drawing APIs that differ between display components.
     # Re-enable a richer lambda (with fonts/colors) after adding a font or verifying display APIs.
-    lambda: |-
-      // no-op: clear screen once
-       it.rectangle(5,  5, 100, 100, id(my_red));
-       it.rectangle(115,  115, 100, 100, id(green));
-       it.rectangle(115,  5, 100, 100, id(blue));
-       it.rectangle(5,  115, 100, 100, id(my_red));
-       it.print(52, 52, id(web_font), COLOR_ON, TextAlign::CENTER, "SW1", COLOR_OFF);
-       it.print(162, 52, id(web_font), COLOR_ON, TextAlign::CENTER, "SW2", COLOR_OFF);
-       it.print(52, 162, id(web_font), COLOR_ON, TextAlign::CENTER, "SW3", COLOR_OFF);
-       it.print(162, 162, id(web_font), COLOR_ON, TextAlign::CENTER, "SW4", COLOR_OFF);
+#    lambda: |-
+#      // no-op: clear screen once
+#       it.rectangle(5,  5, 100, 100, id(my_red));
+#       it.rectangle(115,  115, 100, 100, id(green));
+#       it.rectangle(115,  5, 100, 100, id(blue));
+#       it.rectangle(5,  115, 100, 100, id(my_red));
+#       it.print(52, 52, id(web_font), COLOR_ON, TextAlign::CENTER, "SW1", COLOR_OFF);
+#       it.print(162, 52, id(web_font), COLOR_ON, TextAlign::CENTER, "SW2", COLOR_OFF);
+#       it.print(52, 162, id(web_font), COLOR_ON, TextAlign::CENTER, "SW3", COLOR_OFF);
+#       it.print(162, 162, id(web_font), COLOR_ON, TextAlign::CENTER, "SW4", COLOR_OFF);
 
 
 
@@ -102,42 +151,32 @@ display:
 
 # --- Template switches (momentary) used to integrate with Home Assistant automations ---
 switch:
+
   - platform: gpio
     pin: GPIO21      # Remplace par ton numéro de pin
     id: backlight
     restore_mode: ALWAYS_ON  # Force le pin à 1 (ON) au démarrage
 
   - platform: template
-    name: "ESP LCD SW1"
     id: esp_sw_1
+    name: LVGL switch1
     optimistic: true
-    turn_on_action:
-      - delay: 500ms
-      - switch.turn_off: esp_sw_1
 
   - platform: template
-    name: "ESP LCD SW2"
     id: esp_sw_2
+    name: LVGL switch2
     optimistic: true
-    turn_on_action:
-      - delay: 500ms
-      - switch.turn_off: esp_sw_2
-
   - platform: template
-    name: "ESP LCD SW3"
     id: esp_sw_3
+    name: LVGL switch3
     optimistic: true
-    turn_on_action:
-      - delay: 500ms
-      - switch.turn_off: esp_sw_3
-
   - platform: template
-    name: "ESP LCD SW4"
     id: esp_sw_4
+    name: LVGL switch4
     optimistic: true
-    turn_on_action:
-      - delay: 500ms
-      - switch.turn_off: esp_sw_4
+
+
+
 
 
 # --- Touchscreen examples ---
@@ -161,24 +200,24 @@ touchscreen:
       y_min: 0
       y_max: 3900
     id: ts_xpt
-    on_touch:
-      - lambda: |-
-          ESP_LOGI("cal", "x=%d, y=%d, x_raw=%d, y_raw=%0d",
-              touch.x,
-              touch.y,
-              touch.x_raw,
-              touch.y_raw
-              );
-          int tx = touch.x;
-          int ty = touch.y;
-          // map touch coords to buttons (example coordinates for 240x320)
-          if (tx >= 105 && tx <= 205 && ty >= 5 && ty <= 105) {
-            id(esp_sw_2).toggle();
-          } else if (tx >= 5 && tx <= 105 && ty >= 5 && ty <= 105) {
-            id(esp_sw_1).toggle();
-          } else if (tx >= 5 && tx <= 105 && ty >= 115 && ty <= 205) {
-            id(esp_sw_3).toggle();
-          } else if (tx >= 115 && tx <= 215 && ty >= 115 && ty <= 205) {
-            id(esp_sw_4).toggle();
-          }
+ #   on_touch:
+ #     - lambda: |-
+ #         ESP_LOGI("cal", "x=%d, y=%d, x_raw=%d, y_raw=%0d",
+ #             touch.x,
+ #             touch.y,
+ #             touch.x_raw,
+ #             touch.y_raw
+ #             );
+ #         int tx = touch.x;
+ #         int ty = touch.y;
+ #         // map touch coords to buttons (example coordinates for 240x320)
+ #         if (tx >= 105 && tx <= 205 && ty >= 5 && ty <= 105) {
+ #           id(esp_sw_2).toggle();
+ #         } else if (tx >= 5 && tx <= 105 && ty >= 5 && ty <= 105) {
+ #           id(esp_sw_1).toggle();
+ #         } else if (tx >= 5 && tx <= 105 && ty >= 115 && ty <= 205) {
+ #           id(esp_sw_3).toggle();
+ #         } else if (tx >= 115 && tx <= 215 && ty >= 115 && ty <= 205) {
+ #           id(esp_sw_4).toggle();
+ #         }
 
